@@ -1,0 +1,2443 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>أسرار | الخزنة السحابية الآمنة</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- خطوط عربية عصرية -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root[data-theme="dark"] {
+      --bg-app: #070b14;
+      --bg-surface: #0f172a;
+      --bg-surface-alt: #0b1120;
+      --bg-input: #050811;
+      --border-color: rgba(51, 65, 85, 0.65);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --accent-text: #090d16;
+      --nav-bg: rgba(9, 14, 26, 0.96);
+      --dot-idle: #475569;
+    }
+
+    :root[data-theme="light"] {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #f8fafc;
+      --bg-input: #f1f5f9;
+      --border-color: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #d97706;
+      --accent-hover: #b45309;
+      --accent-text: #ffffff;
+      --nav-bg: rgba(255, 255, 255, 0.96);
+      --dot-idle: #94a3b8;
+    }
+
+    * {
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    code, pre, textarea.code-editor {
+      font-family: 'Fira Code', monospace;
+      direction: ltr;
+      text-align: left;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .theme-surface {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+    }
+
+    .theme-surface-alt {
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border-color);
+    }
+
+    .theme-input {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+    }
+
+    .theme-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .theme-text-sec {
+      color: var(--text-secondary);
+    }
+
+    .theme-text-muted {
+      color: var(--text-muted);
+    }
+
+    .theme-nav {
+      background-color: var(--nav-bg);
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* شبكة النمط التفاعلي 3x3 */
+    .pattern-grid {
+      touch-action: none;
+      user-select: none;
+    }
+
+    .pattern-dot-outer {
+      width: 66px;
+      height: 66px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.12s ease;
+    }
+
+    .pattern-dot-inner {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background-color: var(--dot-idle);
+      transition: all 0.15s ease;
+    }
+
+    .pattern-dot-outer.active {
+      background-color: rgba(245, 158, 11, 0.18);
+      border: 2px solid rgba(245, 158, 11, 0.7);
+      transform: scale(1.06);
+    }
+
+    .pattern-dot-outer.active .pattern-dot-inner {
+      background-color: #f59e0b;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.85);
+      transform: scale(1.25);
+    }
+
+    .pattern-dot-outer.error {
+      background-color: rgba(239, 68, 68, 0.2);
+      border: 2px solid #ef4444;
+    }
+
+    .pattern-dot-outer.error .pattern-dot-inner {
+      background-color: #ef4444;
+    }
+
+    /* اللمبة الخضراء الوامضة (حالة الاتصال بالسحابة) */
+    @keyframes asrarBlink {
+      0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 8px 2px currentColor; }
+      50%      { opacity: 0.2; transform: scale(0.7); box-shadow: 0 0 0 0 currentColor; }
+    }
+    .blink-dot {
+      animation: asrarBlink 1.1s ease-in-out infinite;
+    }
+
+    /* مساحة الإعلان: تختفي تماماً (بلا إطار ولا فراغ) إلى أن يظهر إعلان فعلي */
+    #ad-slot.no-ad { border: 0 !important; padding: 0 !important; background: transparent !important; min-height: 0; margin: 0; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-400 selection:text-slate-950">
+
+  <!-- نظام الإشعارات العائمة (Toast) -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[120] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+  <!-- =========================================================
+       الشاشة 0: جولة الشرح الترحيبية المنظمة (Onboarding Guide)
+       ========================================================= -->
+  <div id="guide-screen" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="theme-surface w-full max-w-md rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+      <div class="flex items-center justify-between">
+        <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500/15 text-amber-500 border border-amber-500/30">
+          دليل استخدام أسرار
+        </span>
+        <button type="button" id="guide-skip-btn" class="text-xs font-bold theme-text-sec hover:text-amber-500 cursor-pointer">
+          تخطي الشرح ✕
+        </button>
+      </div>
+
+      <!-- محتوى الشريحة الحالية -->
+      <div id="guide-slide-content" class="text-center space-y-4 py-2 min-h-[240px] flex flex-col items-center justify-center"></div>
+
+      <!-- مؤشر النقاط -->
+      <div id="guide-dots" class="flex items-center justify-center gap-2"></div>
+
+      <!-- أزرار التنقل -->
+      <div class="flex items-center justify-between gap-3 pt-2">
+        <button type="button" id="guide-prev-btn"
+          class="px-4 py-3 rounded-xl theme-surface-alt text-xs sm:text-sm font-bold theme-text-sec cursor-pointer">
+          السابق
+        </button>
+        <button type="button" id="guide-next-btn"
+          class="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-black shadow-lg shadow-amber-500/20 cursor-pointer">
+          التالي
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       الشاشة 1: إنشاء الخزنة أو استرجاعها بالكلمة المفضلة
+       ========================================================= -->
+  <div id="setup-screen" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="theme-surface w-full max-w-md rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
+      <div class="text-center space-y-1.5">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/25">
+          <svg class="w-8 h-8 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black tracking-tight">أسرار</h1>
+        <p class="text-xs theme-text-sec">خزنتك السحابية الآمنة للصور والفيديوهات والمستندات والأكواد</p>
+      </div>
+
+      <!-- تبويب إنشاء / استرجاع -->
+      <div class="grid grid-cols-2 theme-surface-alt p-1 rounded-xl">
+        <button type="button" id="tab-auth-new" class="py-2 text-xs sm:text-sm font-black rounded-lg bg-amber-500 text-slate-950 transition cursor-pointer">
+          إنشاء خزنة جديدة
+        </button>
+        <button type="button" id="tab-auth-recover" class="py-2 text-xs sm:text-sm font-bold rounded-lg theme-text-sec transition cursor-pointer">
+          استرجاع بالكلمة المفضلة
+        </button>
+      </div>
+
+      <!-- الكلمة المفضلة -->
+      <div class="space-y-1.5">
+        <label for="fav-key-input" class="block text-xs sm:text-sm font-extrabold text-amber-500">
+          الكلمة المفضلة (مفتاح الاسترجاع السحابي)
+        </label>
+        <input type="text" id="fav-key-input" placeholder="مثال: أسرار2026 أو مفتاحي99"
+          class="theme-input w-full h-12 px-4 rounded-xl text-base font-bold" />
+        <p class="text-[11px] theme-text-sec leading-relaxed">
+          يجب أن تحتوي الكلمة المفضلة على <span class="text-amber-500 font-bold">حروف عربية وأرقام معاً</span>. استخدمها في أي وقت لاسترجاع ملفاتك حتى لو حذفت التطبيق.
+        </p>
+      </div>
+
+      <!-- اختيار نوع القفل -->
+      <div class="space-y-2">
+        <label class="block text-xs font-bold theme-text-sec">اختر وسيلة قفل التطبيق ضد التطفل:</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-lock="pattern" class="setup-lock-btn p-2.5 rounded-xl border border-amber-500 bg-amber-500/15 text-amber-500 text-xs font-extrabold cursor-pointer">
+            نمط رسم
+          </button>
+          <button type="button" data-lock="pin" class="setup-lock-btn p-2.5 rounded-xl theme-surface-alt theme-text-sec text-xs font-bold cursor-pointer">
+            أرقام (4 خانات)
+          </button>
+          <button type="button" data-lock="none" class="setup-lock-btn p-2.5 rounded-xl theme-surface-alt theme-text-sec text-xs font-bold cursor-pointer">
+            بدون قفل
+          </button>
+        </div>
+      </div>
+
+      <!-- لوحة النمط في الإعداد -->
+      <div id="setup-pattern-box" class="theme-surface-alt rounded-2xl p-3.5 text-center space-y-2">
+        <p id="setup-pattern-hint" class="text-xs font-bold text-amber-500">ارسم النمط المطلوب (4 نقاط على الأقل)</p>
+        <div class="relative mx-auto w-[226px] h-[226px] flex items-center justify-center">
+          <svg id="setup-pattern-svg" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+          <div id="setup-pattern-grid" class="pattern-grid grid grid-cols-3 gap-3 relative z-20"></div>
+        </div>
+        <button type="button" id="reset-setup-pattern-btn" class="text-xs text-amber-500 underline font-bold cursor-pointer">
+          إعادة رسم النمط
+        </button>
+      </div>
+
+      <!-- خانة الرقم السري في الإعداد -->
+      <div id="setup-pin-box" class="hidden theme-surface-alt rounded-2xl p-4 space-y-2">
+        <label for="setup-pin-input" class="block text-xs font-bold theme-text-sec">أدخل الرقم السري (4 أرقام):</label>
+        <input type="password" inputmode="numeric" maxlength="4" id="setup-pin-input" placeholder="••••"
+          class="theme-input w-full h-12 text-center tracking-[0.6em] text-xl font-black rounded-xl" />
+      </div>
+
+      <!-- زر الدخول -->
+      <button type="button" id="submit-setup-btn"
+        class="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-base shadow-lg shadow-amber-500/20 transition cursor-pointer">
+        إنشاء الخزنة والدخول الآن
+      </button>
+
+      <div class="text-center">
+        <button type="button" id="open-guide-from-setup" class="text-xs theme-text-sec hover:text-amber-500 underline cursor-pointer">
+          عرض شرح كيفية عمل التطبيق
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       الشاشة 2: شاشة القفل والحماية ضد التطفل (Lock Screen)
+       ========================================================= -->
+  <div id="lock-screen" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="theme-surface w-full max-w-sm rounded-3xl p-6 sm:p-7 shadow-2xl text-center space-y-5">
+      <div class="space-y-1.5">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-500">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <h2 class="text-2xl font-black">خزنة أسرار مقفلة</h2>
+        <p id="lock-instruction" class="text-xs theme-text-sec">ارسم النمط للدخول وحماية خصوصيتك</p>
+      </div>
+
+      <!-- شبكة النمط لفتح القفل -->
+      <div id="unlock-pattern-area" class="hidden">
+        <div class="relative mx-auto w-[226px] h-[226px] flex items-center justify-center">
+          <svg id="unlock-pattern-svg" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+          <div id="unlock-pattern-grid" class="pattern-grid grid grid-cols-3 gap-3 relative z-20"></div>
+        </div>
+      </div>
+
+      <!-- لوحة أرقام لفتح القفل -->
+      <div id="unlock-pin-area" class="hidden space-y-3">
+        <input type="password" inputmode="numeric" maxlength="4" id="unlock-pin-input" placeholder="••••"
+          class="theme-input w-full h-14 text-center tracking-[0.6em] text-2xl font-black rounded-2xl" />
+        <button type="button" id="verify-pin-btn"
+          class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-base transition cursor-pointer">
+          فتح الخزنة
+        </button>
+      </div>
+
+      <div class="pt-3 border-t border-slate-700/30">
+        <button type="button" id="recover-from-lock-btn" class="text-xs text-amber-500 hover:underline font-bold cursor-pointer">
+          نسيت النمط؟ الدخول عبر الكلمة المفضلة
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       الشاشة 3: الواجهة الرئيسية للتطبيق (Main Vault App)
+       ========================================================= -->
+  <div id="main-app" class="hidden min-h-screen pb-24">
+    <!-- الشريط العلوي -->
+    <header class="sticky top-0 z-40 theme-surface border-x-0 border-t-0 px-4 py-3 shadow-sm">
+      <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-black text-lg shrink-0 shadow">
+            أ
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg font-black leading-none">أسرار</h1>
+              <span id="cloud-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                <span class="blink-dot w-2 h-2 rounded-full bg-emerald-500"></span>
+                متصل
+              </span>
+            </div>
+            <p id="vault-id-label" class="text-[11px] theme-text-muted truncate mt-0.5">معرّف الخزنة: ---</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- زر خدمة العملاء المباشر -->
+          <a href="mailto:nassemfg@gmail.com?subject=%D8%AF%D8%B9%D9%85%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%A3%D8%B3%D8%B1%D8%A7%D8%B1"
+            title="خدمة العملاء"
+            class="p-2.5 rounded-xl theme-surface-alt theme-text-sec hover:text-amber-500 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+          </a>
+          <!-- زر الإعدادات -->
+          <button type="button" id="top-settings-btn" title="الإعدادات والمظهر"
+            class="p-2.5 rounded-xl theme-surface-alt theme-text-sec hover:text-amber-500 transition cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+          <!-- زر القفل السريع -->
+          <button type="button" id="top-lock-btn"
+            class="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-500 text-xs font-extrabold flex items-center gap-1 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span>قفل</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- شريط التقدم عند الرفع -->
+      <div id="upload-progress-wrap" class="hidden max-w-5xl mx-auto mt-2.5 theme-surface-alt rounded-xl p-2.5">
+        <div class="flex items-center justify-between text-xs font-bold mb-1">
+          <span id="upload-file-label" class="text-amber-500 truncate max-w-[75%]">جاري الحفظ...</span>
+          <span id="upload-pct-label">0%</span>
+        </div>
+        <div class="w-full h-2 bg-slate-700/30 rounded-full overflow-hidden">
+          <div id="upload-fill" class="h-full bg-amber-500 transition-all duration-200" style="width: 0%"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- المحتوى الرئيسي للأقسام -->
+    <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
+
+      <!-- 1. قسم الوسائط (الصور والفيديوهات) -->
+      <section id="sec-media" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-black">الصور والفيديوهات</h2>
+            <p class="text-xs theme-text-sec">استورد من هاتفك، شاهدها داخل التطبيق، أو صدّرها في أي وقت</p>
+          </div>
+          <button type="button" id="pick-media-btn"
+            class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm flex items-center gap-2 shadow cursor-pointer transition">
+            <span>+ استيراد صور / فيديوهات</span>
+          </button>
+          <input type="file" id="media-file-input" accept="image/*,video/*" multiple class="hidden" />
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" data-mf="all" class="mf-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-500 text-slate-950 cursor-pointer">الكل</button>
+          <button type="button" data-mf="image" class="mf-btn px-3 py-1.5 rounded-lg text-xs font-bold theme-surface theme-text-sec cursor-pointer">الصور</button>
+          <button type="button" data-mf="video" class="mf-btn px-3 py-1.5 rounded-lg text-xs font-bold theme-surface theme-text-sec cursor-pointer">الفيديوهات</button>
+        </div>
+
+        <div id="media-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+      </section>
+
+      <!-- 2. قسم المستندات -->
+      <section id="sec-docs" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-black">المستندات والملفات</h2>
+            <p class="text-xs theme-text-sec">احفظ ملفات PDF والمستندات وافتحها أو صدّرها لهاتفك</p>
+          </div>
+          <button type="button" id="pick-docs-btn"
+            class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs sm:text-sm flex items-center gap-2 shadow cursor-pointer transition">
+            <span>+ استيراد مستند من الهاتف</span>
+          </button>
+          <input type="file" id="docs-file-input" multiple class="hidden" />
+        </div>
+
+        <div id="docs-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- 3. قسم البرمجيات والأكواد -->
+      <section id="sec-code" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-black">قسم البرمجيات والأكواد</h2>
+            <p class="text-xs theme-text-sec">استورد أكوادك من الهاتف، عدّلها وشغّل معاينة HTML، أو صدّرها</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="new-code-btn"
+              class="px-3.5 py-2.5 rounded-xl theme-surface text-emerald-500 font-extrabold text-xs sm:text-sm cursor-pointer">
+              + ملف كود جديد
+            </button>
+            <button type="button" id="pick-code-btn"
+              class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm shadow cursor-pointer transition">
+              استيراد كود من الهاتف
+            </button>
+            <input type="file" id="code-file-input" accept=".html,.htm,.css,.js,.ts,.jsx,.tsx,.py,.json,.xml,.sql,.php,.java,.cpp,.c,.cs,.txt,.md,.sh,.yaml,.yml" multiple class="hidden" />
+          </div>
+        </div>
+
+        <div id="code-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- 4. قسم النوتة السرية -->
+      <section id="sec-notes" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-black">النوتة السرية</h2>
+            <p class="text-xs theme-text-sec">دوّن ملاحظاتك وحساباتك ومزامنتها تلقائياً</p>
+          </div>
+          <button type="button" id="new-note-btn"
+            class="px-4 py-2.5 rounded-xl bg-purple-500 hover:bg-purple-400 text-white font-black text-xs sm:text-sm shadow cursor-pointer transition">
+            + ملاحظة جديدة
+          </button>
+        </div>
+
+        <input type="text" id="notes-search-input" placeholder="ابحث داخل ملاحظاتك..."
+          class="theme-input w-full h-11 px-4 rounded-xl text-sm" />
+
+        <div id="notes-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+      </section>
+
+      <!-- 5. قسم سلة المهملات -->
+      <section id="sec-trash" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-black">سلة المهملات</h2>
+            <p class="text-xs theme-text-sec">استعد ما حذفته بالخطأ أو احذفه نهائياً</p>
+          </div>
+          <button type="button" id="empty-trash-btn"
+            class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-500 text-xs font-bold cursor-pointer">
+            إفراغ السلة نهائياً
+          </button>
+        </div>
+
+        <div id="trash-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- 6. قسم الإعدادات والمظهر وخدمة العملاء -->
+      <section id="sec-settings" class="hidden space-y-4 max-w-2xl mx-auto">
+        <h2 class="text-xl font-black">الإعدادات والمظهر والأمان</h2>
+
+        <!-- اختيار الوضع المفضل (داكن / أبيض) -->
+        <div class="theme-surface rounded-2xl p-5 space-y-3">
+          <h3 class="text-base font-extrabold">المظهر المفضل للتطبيق</h3>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" id="theme-dark-btn"
+              class="p-3.5 rounded-xl border-2 border-amber-500 bg-slate-900 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
+              <span>الوضع الداكن</span>
+            </button>
+            <button type="button" id="theme-light-btn"
+              class="p-3.5 rounded-xl border border-slate-400/40 bg-white text-slate-900 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
+              <span>الوضع الأبيض</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- الحماية التلقائية ضد التطفل عند الخروج -->
+        <div class="theme-surface rounded-2xl p-5 flex items-center justify-between gap-4">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold">القفل التلقائي ضد التطفل</h3>
+            <p class="text-xs theme-text-sec mt-0.5">يطلب النمط أو الرقم السري فوراً عند الخروج من التطبيق والعودة إليه</p>
+          </div>
+          <button type="button" id="toggle-autolock-btn"
+            class="px-4 py-2 rounded-xl bg-emerald-500/20 text-emerald-500 border border-emerald-500/40 text-xs font-black shrink-0 cursor-pointer">
+            مُفعّل
+          </button>
+        </div>
+
+        <!-- الكلمة المفضلة -->
+        <div class="theme-surface rounded-2xl p-5 space-y-3">
+          <h3 class="text-base font-extrabold text-amber-500">الكلمة المفضلة (مفتاح الاسترجاع السحابي)</h3>
+          <p class="text-xs theme-text-sec leading-relaxed">
+            احتفظ بهذه الكلمة لاسترجاع جميع صورك وفيديوهاتك وأكوادك وملاحظاتك عند حذف التطبيق أو الانتقال لهاتف جديد.
+          </p>
+          <div class="theme-surface-alt rounded-xl p-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] theme-text-muted">كلمتك المفضلة:</div>
+              <div id="settings-fav-key-text" class="text-sm font-black mt-0.5">••••••••</div>
+            </div>
+            <button type="button" id="toggle-fav-key-btn" class="px-3 py-1.5 rounded-lg theme-surface text-xs font-bold text-amber-500 cursor-pointer">
+              إظهار / إخفاء
+            </button>
+          </div>
+        </div>
+
+        <!-- تغيير قفل التطبيق (نمط / أرقام / بدون) -->
+        <div class="theme-surface rounded-2xl p-5 space-y-4">
+          <h3 class="text-base font-extrabold">تغيير وسيلة القفل</h3>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-slock="pattern" class="set-lock-btn p-2.5 rounded-xl theme-surface-alt text-xs font-bold cursor-pointer">نمط رسم</button>
+            <button type="button" data-slock="pin" class="set-lock-btn p-2.5 rounded-xl theme-surface-alt text-xs font-bold cursor-pointer">أرقام سرية</button>
+            <button type="button" data-slock="none" class="set-lock-btn p-2.5 rounded-xl theme-surface-alt text-xs font-bold cursor-pointer">بدون قفل</button>
+          </div>
+
+          <div id="settings-pattern-box" class="hidden theme-surface-alt rounded-2xl p-4 text-center space-y-2">
+            <p id="settings-pattern-hint" class="text-xs font-bold text-amber-500">ارسم النمط الجديد (4 نقاط على الأقل)</p>
+            <div class="relative mx-auto w-[226px] h-[226px] flex items-center justify-center">
+              <svg id="settings-pattern-svg" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+              <div id="settings-pattern-grid" class="pattern-grid grid grid-cols-3 gap-3 relative z-20"></div>
+            </div>
+            <button type="button" id="reset-settings-pattern-btn" class="text-xs text-amber-500 underline font-bold cursor-pointer">مسح الرسم</button>
+          </div>
+
+          <div id="settings-pin-box" class="hidden space-y-2">
+            <label class="block text-xs font-bold theme-text-sec">الرقم السري الجديد (4 أرقام):</label>
+            <input type="password" inputmode="numeric" maxlength="4" id="settings-pin-input" placeholder="••••"
+              class="theme-input w-full h-11 text-center tracking-[0.6em] text-lg font-black rounded-xl" />
+          </div>
+
+          <button type="button" id="save-lock-settings-btn"
+            class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm transition cursor-pointer">
+            حفظ إعدادات القفل
+          </button>
+        </div>
+
+        <!-- خدمة العملاء والدعم الفني -->
+        <div class="theme-surface rounded-2xl p-5 space-y-3 border-amber-500/30">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-base font-extrabold">خدمة العملاء والدعم الفني</h3>
+              <p class="text-xs theme-text-sec">تواصل معنا مباشرة عبر البريد الإلكتروني لأي استفسار أو مساعدة</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <a href="mailto:nassemfg@gmail.com?subject=%D8%AF%D8%B9%D9%85%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%A3%D8%B3%D8%B1%D8%A7%D8%B1"
+              class="flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm text-center shadow transition">
+              مراسلة خدمة العملاء (nassemfg@gmail.com)
+            </a>
+            <button type="button" id="copy-support-email-btn"
+              class="py-2.5 px-3.5 rounded-xl theme-surface-alt text-xs font-bold theme-text-sec hover:text-amber-500 cursor-pointer">
+              نسخ الإيميل
+            </button>
+          </div>
+        </div>
+
+        <!-- إعادة عرض الشرح + تسجيل الخروج -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" id="replay-guide-btn"
+            class="p-3.5 rounded-2xl theme-surface text-xs font-extrabold text-amber-500 cursor-pointer">
+            إعادة عرض جولة شرح التطبيق
+          </button>
+          <button type="button" id="logout-device-btn"
+            class="p-3.5 rounded-2xl bg-red-500/10 border border-red-500/30 text-xs font-extrabold text-red-500 cursor-pointer">
+            تسجيل الخروج من الجهاز
+          </button>
+        </div>
+      </section>
+      <!-- مساحة إعلانية هادئة أسفل المحتوى (Adsterra Native Banner) -->
+      <div id="ad-slot" class="no-ad theme-surface rounded-2xl p-2 space-y-1">
+        <div id="ad-label" class="hidden text-[10px] theme-text-muted text-center">إعلان</div>
+        <div id="container-63160b20055470815c5b25843e1b57cb" class="w-full overflow-hidden"></div>
+      </div>
+    </main>
+
+    <!-- شريط التنقل السفلي -->
+    <nav class="fixed bottom-0 inset-x-0 z-40 theme-nav px-2 py-1.5 backdrop-blur-lg">
+      <div class="max-w-2xl mx-auto grid grid-cols-5 gap-1">
+        <button type="button" data-tab="media" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-amber-500 bg-amber-500/10 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span class="text-[10px] font-extrabold mt-0.5">الوسائط</span>
+        </button>
+
+        <button type="button" data-tab="docs" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl theme-text-sec cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span class="text-[10px] font-bold mt-0.5">المستندات</span>
+        </button>
+
+        <button type="button" data-tab="code" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl theme-text-sec cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+          </svg>
+          <span class="text-[10px] font-bold mt-0.5">البرمجيات</span>
+        </button>
+
+        <button type="button" data-tab="notes" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl theme-text-sec cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+          <span class="text-[10px] font-bold mt-0.5">النوتة</span>
+        </button>
+
+        <button type="button" data-tab="trash" class="nav-tab-btn relative flex flex-col items-center justify-center py-1.5 rounded-xl theme-text-sec cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          <span class="text-[10px] font-bold mt-0.5">المهملات</span>
+          <span id="trash-badge" class="hidden absolute top-1 left-4 px-1.5 rounded-full bg-red-500 text-white text-[9px] font-black">0</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- =========================================================
+       نافذة عرض الصور والفيديوهات والمستندات داخل التطبيق
+       ========================================================= -->
+  <div id="viewer-modal" class="hidden fixed inset-0 z-50 bg-black/95 flex flex-col">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-950 text-white">
+      <h3 id="viewer-title" class="text-sm font-bold truncate max-w-[60%]">معاينة الملف</h3>
+      <div class="flex items-center gap-2">
+        <button type="button" id="viewer-export-btn" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-black cursor-pointer">
+          تصدير للهاتف
+        </button>
+        <button type="button" id="viewer-close-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold cursor-pointer">
+          إغلاق ✕
+        </button>
+      </div>
+    </div>
+    <div id="viewer-content" class="flex-1 flex items-center justify-center p-3 overflow-auto"></div>
+  </div>
+
+  <!-- =========================================================
+       نافذة محرر وعارض الأكواد البرمجية + معاينة HTML
+       ========================================================= -->
+  <div id="code-modal" class="hidden fixed inset-0 z-50 bg-[#050810] flex flex-col">
+    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-800 bg-slate-950">
+      <input type="text" id="code-filename-input" placeholder="script.html"
+        class="h-9 px-3 rounded-lg bg-slate-900 border border-slate-700 text-emerald-400 text-xs font-bold w-48 sm:w-64" dir="ltr" />
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button type="button" id="code-preview-btn" class="px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 text-xs font-bold cursor-pointer">
+          معاينة HTML
+        </button>
+        <button type="button" id="code-copy-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer">
+          نسخ
+        </button>
+        <button type="button" id="code-export-btn" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-black cursor-pointer">
+          تصدير للهاتف
+        </button>
+        <button type="button" id="code-save-btn" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-black cursor-pointer">
+          حفظ
+        </button>
+        <button type="button" id="code-close-btn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-400 text-xs font-bold cursor-pointer">
+          ✕
+        </button>
+      </div>
+    </div>
+    <div class="flex-1 flex flex-col md:flex-row overflow-hidden">
+      <textarea id="code-textarea" spellcheck="false" placeholder="// اكتب أو الصق الكود البرمجي هنا..."
+        class="code-editor flex-1 w-full h-full p-4 bg-[#070b14] text-emerald-300 text-sm leading-relaxed focus:outline-none resize-none"></textarea>
+      <iframe id="code-live-iframe" sandbox="allow-scripts" class="hidden flex-1 w-full h-full bg-white border-t md:border-t-0 md:border-r border-slate-800"></iframe>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       نافذة محرر النوتة السرية
+       ========================================================= -->
+  <div id="note-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="theme-surface w-full max-w-lg rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-purple-500">تحرير الملاحظة</h3>
+        <button type="button" id="note-close-btn" class="theme-text-sec text-sm font-bold cursor-pointer">✕</button>
+      </div>
+      <input type="text" id="note-title-input" placeholder="عنوان الملاحظة..."
+        class="theme-input w-full h-11 px-3.5 rounded-xl font-bold text-sm" />
+      <textarea id="note-body-input" rows="7" placeholder="اكتب ملاحظتك السرية هنا..."
+        class="theme-input w-full p-3.5 rounded-xl text-sm leading-relaxed"></textarea>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" id="note-cancel-btn" class="px-4 py-2 rounded-xl theme-surface-alt text-xs font-bold cursor-pointer">إلغاء</button>
+        <button type="button" id="note-save-btn" class="px-5 py-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-white text-xs font-black cursor-pointer">حفظ الملاحظة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       منطق التطبيق الكامل + Firebase + IndexedDB Fallback
+       ========================================================= -->
+  <script type="module">
+    // =========================================================================
+    // 1. تهيئة Firebase بشكل آمن وغير معطِّل (Non-Blocking Safe Initialization)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyBQdICEdj3S-D56haVY9AFGHQXOumhl0Mk",
+      authDomain: "nassem-c591b.firebaseapp.com",
+      projectId: "nassem-c591b",
+      storageBucket: "nassem-c591b.firebasestorage.app",
+      messagingSenderId: "965219049960",
+      appId: "1:965219049960:web:2c534c8aaab2b7b26c845d",
+      measurementId: "G-GM8EX8M8SN"
+    };
+
+    let fb = { ready: false, db: null, storage: null, fs: null, st: null };
+
+    let fbInitPromise = null;
+    let lastFbError = null;
+    let fbFailToastShown = false;
+    const FB_SOURCES = [
+      {
+        app: "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+        fs: "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js",
+        st: "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js"
+      },
+      {
+        app: "https://esm.sh/firebase@10.12.2/app",
+        fs: "https://esm.sh/firebase@10.12.2/firestore",
+        st: "https://esm.sh/firebase@10.12.2/storage"
+      }
+    ];
+
+    async function loadFirebaseOnce() {
+      let lastErr = null;
+      for (const src of FB_SOURCES) {
+        try {
+          const [appMod, fsMod] = await Promise.all([import(src.app), import(src.fs)]);
+          const app = appMod.initializeApp(firebaseConfig);
+          // الكشف التلقائي عن Long Polling يحل مشاكل الشبكات والمتصفحات المدمجة
+          fb.db = fsMod.initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+          fb.fs = fsMod;
+          if (USE_FIREBASE_STORAGE) {
+            const stMod = await import(src.st);
+            fb.storage = stMod.getStorage(app);
+            fb.st = stMod;
+          }
+          return;
+        } catch (e) {
+          lastErr = e;
+          console.warn("Firebase source failed:", src.app, e);
+        }
+      }
+      throw lastErr || new Error("Firebase load failed");
+    }
+
+    function fbReason() {
+      const e = lastFbError;
+      return String((e && (e.message || e.code)) || e || "غير معروف").slice(0, 110);
+    }
+
+    async function initFirebaseSafely() {
+      if (fb.ready) return true;
+      if (!navigator.onLine) {
+        updateCloudBadge("بدون إنترنت — حفظ محلي", false);
+        return false;
+      }
+      if (fbInitPromise) return fbInitPromise;
+      fbInitPromise = (async () => {
+        try {
+          await loadFirebaseOnce();
+          fb.ready = true;
+          updateCloudBadge("متصل بالسحابة", true);
+          if (vaultConfig && vaultConfig.vaultId) syncFromFirebase();
+          return true;
+        } catch (err) {
+          console.warn("Firebase offline or blocked, running with local IndexedDB:", err);
+          lastFbError = err;
+          fb.ready = false;
+          updateCloudBadge("حفظ محلي نشط (اضغط لإعادة الاتصال)", false);
+          if (!fbFailToastShown) {
+            fbFailToastShown = true;
+            showToast("تعذر الاتصال بفايربيس: " + fbReason(), "error");
+          }
+          return false;
+        } finally {
+          fbInitPromise = null;
+        }
+      })();
+      return fbInitPromise;
+    }
+
+    // إعادة المحاولة تلقائياً كل 12 ثانية وعند عودة الإنترنت
+    setInterval(() => { if (!fb.ready) initFirebaseSafely(); }, 12000);
+    window.addEventListener("online", () => {
+      if (!fb.ready) initFirebaseSafely();
+      else { updateCloudBadge("متصل بالسحابة", true); pushPendingToCloud(); }
+    });
+    window.addEventListener("offline", () => updateCloudBadge("بدون إنترنت — حفظ محلي", false));
+
+    // الضغط على الشارة يعيد المحاولة ويعرض السبب
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#cloud-status-badge") || fb.ready) return;
+      showToast("جاري إعادة الاتصال بالسحابة...", "info");
+      initFirebaseSafely().then(ok => {
+        if (ok) showToast("تم الاتصال بالسحابة", "success");
+        else showToast("السبب: " + fbReason(), "error");
+      });
+    });
+
+    function updateCloudBadge(text, online) {
+      const badge = document.getElementById("cloud-status-badge");
+      if (!badge) return;
+      badge.className = online
+        ? "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30"
+        : "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-500 border border-amber-500/30";
+      badge.innerHTML = `<span class="blink-dot w-2 h-2 rounded-full ${online ? 'bg-emerald-500' : 'bg-amber-500'}"></span>${text}`;
+    }
+
+    // =========================================================================
+    // 2. قاعدة بيانات IndexedDB المحلية الاحتياطية (تعمل دائماً بدون إنترنت أو قيود)
+    // =========================================================================
+    // رابط ثابت للملف المخزّن كـ Blob (أخف بكثير من Data URL خصوصاً للفيديوهات)
+    const urlCache = new Map();
+    function getItemSrc(item) {
+      if (item.blob) {
+        let u = urlCache.get(item.id);
+        if (!u) { u = URL.createObjectURL(item.blob); urlCache.set(item.id, u); }
+        return u;
+      }
+      return item.localDataUrl || item.url || "";
+    }
+
+    const IDB_NAME = "AsrarVaultDB_v2";
+    function openLocalDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains("items")) db.createObjectStore("items", { keyPath: "id" });
+          if (!db.objectStoreNames.contains("notes")) db.createObjectStore("notes", { keyPath: "id" });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbPut(storeName, value) {
+      const db = await openLocalDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, "readwrite");
+        tx.objectStore(storeName).put(value);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function idbDelete(storeName, id) {
+      const db = await openLocalDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, "readwrite");
+        tx.objectStore(storeName).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function idbGetAllByVault(storeName, vaultId) {
+      const db = await openLocalDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, "readonly");
+        const req = tx.objectStore(storeName).getAll();
+        req.onsuccess = () => resolve((req.result || []).filter(x => x.vaultId === vaultId));
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    // =========================================================================
+    // 3. حالة التطبيق وثوابت التخزين
+    // =========================================================================
+    const CFG_KEY = "asrar_vault_cfg_v2";
+    const GUIDE_SEEN_KEY = "asrar_guide_seen_v2";
+    const THEME_KEY = "asrar_theme_v2";
+
+    let vaultConfig = null; // { vaultId, favoriteKey, lockType, lockSecret, autoLock }
+    let authMode = "new";
+    let setupLockType = "pattern";
+    let setupPatternSeq = [];
+    let settingsLockType = "pattern";
+    let settingsPatternSeq = [];
+
+    let allItems = [];
+    let allNotes = [];
+    let currentTab = "media";
+    let mediaFilter = "all";
+    let editingCodeId = null;
+    let editingNoteId = null;
+    let showFavKey = false;
+    let isPickingFile = false; // يمنع القفل التلقائي أثناء فتح معرض الهاتف لاختيار ملف
+    let unsubItems = null;
+    let unsubNotes = null;
+
+    // شرائح الشرح الترحيبي (4 خطوات واضحة)
+    const GUIDE_SLIDES = [
+      {
+        icon: "🔑",
+        title: "الكلمة المفضلة لاسترجاع حسابك",
+        desc: "أنشئ خزنتك بكلمة مفضلة تحتوي على حروف عربية وأرقام معاً. حتى لو حذفت التطبيق أو غيّرت هاتفك، أدخل نفس الكلمة المفضلة وستعود إليك جميع ملفاتك فوراً."
+      },
+      {
+        icon: "🛡️",
+        title: "حماية تلقائية بالنمط ضد التطفل",
+        desc: "اختر نمط رسم أو رقم سري أو بدون قفل. وبمجرد خروجك من التطبيق وعودتك إليه، يُقفل تلقائياً ويطلب النمط لحماية خصوصيتك."
+      },
+      {
+        icon: "📂",
+        title: "خزنة شاملة للوسائط والأكواد والنوتة",
+        desc: "استورد الصور والفيديوهات والمستندات وملفات البرمجة من هاتفك، افتحها وعدّلها داخل التطبيق، أو صدّرها لهاتفك بضغطة واحدة."
+      },
+      {
+        icon: "♻️",
+        title: "سلة مهملات ذكية وتخصيص كامل",
+        desc: "أي ملف تحذفه ينتقل لسلة المهملات لتتمكن من استعادته، مع إمكانية التبديل بين الوضع الداكن والوضع الأبيض والتواصل المباشر مع خدمة العملاء."
+      }
+    ];
+    let currentSlide = 0;
+
+    // =========================================================================
+    // 4. أدوات مساعدة (Toast, SHA-256, التطبيع العربي)
+    // =========================================================================
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toast-container");
+      const styles = {
+        success: "bg-emerald-950/95 border-emerald-500/70 text-emerald-200",
+        error: "bg-red-950/95 border-red-500/70 text-red-200",
+        info: "bg-slate-900/95 border-amber-500/60 text-amber-100"
+      };
+      const el = document.createElement("div");
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border text-xs sm:text-sm font-bold shadow-2xl transition-all duration-300 ${styles[type] || styles.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(-8px)";
+        setTimeout(() => el.remove(), 280);
+      }, 3200);
+    }
+
+    function normalizeFavoriteKey(raw) {
+      const eastern = "٠١٢٣٤٥٦٧٨٩";
+      let s = String(raw || "").trim().replace(/\s+/g, " ");
+      s = s.replace(/[٠-٩]/g, d => String(eastern.indexOf(d)));
+      s = s.replace(/[أإآ]/g, "ا");
+      return s;
+    }
+
+    function validateFavoriteKey(raw) {
+      const s = normalizeFavoriteKey(raw);
+      const hasArabic = /[\u0600-\u06FF]/.test(s);
+      const hasDigits = /[0-9]/.test(s);
+      return s.length >= 4 && hasArabic && hasDigits;
+    }
+
+    // SHA-256 بالجافاسكريبت الخالص (بديل ثابت عند عدم توفر crypto.subtle بدون HTTPS)
+    function sha256Hex(str) {
+      const msg = new TextEncoder().encode(str);
+      const K = [], H = []; let p = 2, n = 0;
+      while (n < 64) {
+        let ok = true;
+        for (let d = 2; d * d <= p; d++) if (p % d === 0) { ok = false; break; }
+        if (ok) { if (n < 8) H[n] = (Math.pow(p, .5) % 1 * 4294967296) | 0; K[n++] = (Math.pow(p, 1 / 3) % 1 * 4294967296) | 0; }
+        p++;
+      }
+      const l = msg.length, buf = new Uint8Array(((l + 9 + 63) >> 6) << 6);
+      buf.set(msg); buf[l] = 0x80;
+      const dv = new DataView(buf.buffer);
+      dv.setUint32(buf.length - 4, (l * 8) >>> 0);
+      dv.setUint32(buf.length - 8, Math.floor(l * 8 / 4294967296));
+      const w = new Int32Array(64), hh = H.slice();
+      for (let o = 0; o < buf.length; o += 64) {
+        for (let i = 0; i < 16; i++) w[i] = dv.getInt32(o + i * 4);
+        for (let i = 16; i < 64; i++) {
+          const a = w[i - 15], b = w[i - 2];
+          const s0 = ((a >>> 7) | (a << 25)) ^ ((a >>> 18) | (a << 14)) ^ (a >>> 3);
+          const s1 = ((b >>> 17) | (b << 15)) ^ ((b >>> 19) | (b << 13)) ^ (b >>> 10);
+          w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+        }
+        let [a, b, c, d, e, f, g, h] = hh;
+        for (let i = 0; i < 64; i++) {
+          const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+          const t1 = (h + S1 + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+          const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+          const t2 = (S0 + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+          h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+        }
+        [a, b, c, d, e, f, g, h].forEach((v, i) => { hh[i] = (hh[i] + v) | 0; });
+      }
+      return hh.map(x => (x >>> 0).toString(16).padStart(8, "0")).join("");
+    }
+
+    async function hashVaultId(str) {
+      const data = "ASRAR_2026_" + str;
+      let hex;
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(data));
+        hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      } else {
+        hex = sha256Hex(data);
+      }
+      return "vault_" + hex.slice(0, 28);
+    }
+
+    // المعرّف القديم الضعيف (كان يُستخدم لو الصفحة بدون HTTPS) — للاسترجاع فقط
+    function legacyVaultId(norm) {
+      let h1 = 0x811c9dc5, h2 = 0x1b873593;
+      for (let i = 0; i < norm.length; i++) {
+        const c = norm.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 0x01000193);
+        h2 = Math.imul(h2 ^ c, 0x85ebca6b);
+      }
+      return "vault_" + (h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0");
+    }
+
+    async function deriveVaultId(rawKey) {
+      return hashVaultId(normalizeFavoriteKey(rawKey));
+    }
+
+    // ===== الاسترجاع: يبحث في السحابة عن الخزنة التي فيها بياناتك =====
+    async function waitForFirebase(ms = 20000) {
+      if (!navigator.onLine) return false;
+      const end = Date.now() + ms;
+      while (!fb.ready && Date.now() < end) {
+        await Promise.race([initFirebaseSafely(), new Promise(r => setTimeout(r, Math.max(0, end - Date.now())))]);
+        if (!fb.ready) await new Promise(r => setTimeout(r, 1500));
+      }
+      return fb.ready;
+    }
+
+    async function vaultHasData(id) {
+      for (const c of ["items", "notes"]) {
+        const q = fb.fs.query(fb.fs.collection(fb.db, "users", id, c), fb.fs.limit(1));
+        const s = await fb.fs.getDocs(q);
+        if (!s.empty) return true;
+      }
+      return false;
+    }
+
+    async function resolveVaultIdForRecovery(rawKey) {
+      const norm = normalizeFavoriteKey(rawKey);
+      const primary = await hashVaultId(norm);
+      if (!(await waitForFirebase())) return { id: primary, found: false, offline: true };
+      const cands = [...new Set([primary, await hashVaultId(rawKey.trim()), legacyVaultId(norm), legacyVaultId(rawKey.trim())])];
+      let permissionError = false;
+      for (const id of cands) {
+        try {
+          if (await vaultHasData(id)) return { id, found: true };
+        } catch (e) {
+          if (e && e.code === "permission-denied") permissionError = true;
+          console.warn("recover check failed", e);
+        }
+      }
+      return { id: primary, found: false, permissionError };
+    }
+
+    // =========================================================================
+    // 5. إدارة المظهر (داكن / أبيض) وجولة الشرح
+    // =========================================================================
+    function applyTheme(theme) {
+      const t = theme === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+      localStorage.setItem(THEME_KEY, t);
+
+      const darkBtn = document.getElementById("theme-dark-btn");
+      const lightBtn = document.getElementById("theme-light-btn");
+      if (darkBtn && lightBtn) {
+        darkBtn.className = t === "dark"
+          ? "p-3.5 rounded-xl border-2 border-amber-500 bg-slate-900 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer"
+          : "p-3.5 rounded-xl border border-slate-400/40 bg-slate-900 text-slate-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer";
+        lightBtn.className = t === "light"
+          ? "p-3.5 rounded-xl border-2 border-amber-500 bg-white text-slate-900 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer"
+          : "p-3.5 rounded-xl border border-slate-400/40 bg-white text-slate-800 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer";
+      }
+    }
+
+    function showGuideScreen() {
+      currentSlide = 0;
+      document.getElementById("setup-screen").classList.add("hidden");
+      document.getElementById("lock-screen").classList.add("hidden");
+      document.getElementById("main-app").classList.add("hidden");
+      document.getElementById("guide-screen").classList.remove("hidden");
+      renderGuideSlide();
+    }
+
+    function renderGuideSlide() {
+      const slide = GUIDE_SLIDES[currentSlide];
+      document.getElementById("guide-slide-content").innerHTML = `
+        <div class="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-3xl shadow-inner">
+          ${slide.icon}
+        </div>
+        <h2 class="text-xl sm:text-2xl font-black">${slide.title}</h2>
+        <p class="text-xs sm:text-sm theme-text-sec leading-relaxed max-w-sm">${slide.desc}</p>
+      `;
+
+      document.getElementById("guide-dots").innerHTML = GUIDE_SLIDES.map((_, idx) => `
+        <span class="h-2 rounded-full transition-all ${idx === currentSlide ? 'w-7 bg-amber-500' : 'w-2 bg-slate-500/40'}"></span>
+      `).join("");
+
+      const prevBtn = document.getElementById("guide-prev-btn");
+      const nextBtn = document.getElementById("guide-next-btn");
+      prevBtn.style.visibility = currentSlide === 0 ? "hidden" : "visible";
+      nextBtn.textContent = currentSlide === GUIDE_SLIDES.length - 1 ? "ابدأ إنشاء خزنتك الآن" : "التالي";
+    }
+
+    function finishGuide() {
+      localStorage.setItem(GUIDE_SEEN_KEY, "1");
+      document.getElementById("guide-screen").classList.add("hidden");
+      if (vaultConfig && vaultConfig.vaultId) {
+        enterMainApp();
+      } else {
+        document.getElementById("setup-screen").classList.remove("hidden");
+      }
+    }
+
+    // =========================================================================
+    // 6. شبكة النمط التفاعلية 3×3 (باللمس والماوس مع خطوط سلسة)
+    // =========================================================================
+    function createPatternWidget(gridId, svgId, onComplete) {
+      const grid = document.getElementById(gridId);
+      const svg = document.getElementById(svgId);
+      grid.innerHTML = "";
+      svg.innerHTML = "";
+
+      const dots = [];
+      for (let i = 1; i <= 9; i++) {
+        const outer = document.createElement("div");
+        outer.className = "pattern-dot-outer";
+        outer.dataset.idx = String(i);
+        const inner = document.createElement("div");
+        inner.className = "pattern-dot-inner";
+        outer.appendChild(inner);
+        grid.appendChild(outer);
+        dots.push(outer);
+      }
+
+      let drawing = false;
+      let seq = [];
+
+      function centerOf(dotEl) {
+        const r = dotEl.getBoundingClientRect();
+        const pr = svg.getBoundingClientRect();
+        return { x: r.left - pr.left + r.width / 2, y: r.top - pr.top + r.height / 2 };
+      }
+
+      function drawLines(pointer = null, isError = false) {
+        svg.innerHTML = "";
+        const color = isError ? "#ef4444" : "#f59e0b";
+        for (let i = 0; i < seq.length - 1; i++) {
+          const p1 = centerOf(dots[seq[i] - 1]);
+          const p2 = centerOf(dots[seq[i + 1] - 1]);
+          const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          line.setAttribute("x1", p1.x);
+          line.setAttribute("y1", p1.y);
+          line.setAttribute("x2", p2.x);
+          line.setAttribute("y2", p2.y);
+          line.setAttribute("stroke", color);
+          line.setAttribute("stroke-width", "4");
+          line.setAttribute("stroke-linecap", "round");
+          svg.appendChild(line);
+        }
+        if (pointer && seq.length > 0) {
+          const last = centerOf(dots[seq[seq.length - 1] - 1]);
+          const pr = svg.getBoundingClientRect();
+          const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          line.setAttribute("x1", last.x);
+          line.setAttribute("y1", last.y);
+          line.setAttribute("x2", pointer.x - pr.left);
+          line.setAttribute("y2", pointer.y - pr.top);
+          line.setAttribute("stroke", "rgba(245, 158, 11, 0.45)");
+          line.setAttribute("stroke-width", "3");
+          line.setAttribute("stroke-dasharray", "4,4");
+          svg.appendChild(line);
+        }
+      }
+
+      function hitCheck(x, y) {
+        dots.forEach(dot => {
+          const r = dot.getBoundingClientRect();
+          const dist = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
+          const idx = Number(dot.dataset.idx);
+          if (dist < 30 && !seq.includes(idx)) {
+            seq.push(idx);
+            dot.classList.add("active");
+          }
+        });
+      }
+
+      function onStart(x, y) {
+        drawing = true;
+        seq = [];
+        dots.forEach(d => d.classList.remove("active", "error"));
+        hitCheck(x, y);
+        drawLines({ x, y });
+      }
+
+      function onMove(x, y) {
+        if (!drawing) return;
+        hitCheck(x, y);
+        drawLines({ x, y });
+      }
+
+      function onEnd() {
+        if (!drawing) return;
+        drawing = false;
+        drawLines(null);
+        if (seq.length > 0) {
+          onComplete([...seq], ctrl);
+        }
+      }
+
+      grid.addEventListener("mousedown", e => onStart(e.clientX, e.clientY));
+      window.addEventListener("mousemove", e => onMove(e.clientX, e.clientY));
+      window.addEventListener("mouseup", onEnd);
+
+      grid.addEventListener("touchstart", e => {
+        if (e.touches.length) {
+          e.preventDefault();
+          onStart(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+
+      grid.addEventListener("touchmove", e => {
+        if (e.touches.length) {
+          e.preventDefault();
+          onMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+
+      grid.addEventListener("touchend", onEnd);
+
+      const ctrl = {
+        clear() {
+          seq = [];
+          dots.forEach(d => d.classList.remove("active", "error"));
+          svg.innerHTML = "";
+        },
+        markError() {
+          dots.forEach(d => { if (d.classList.contains("active")) d.classList.add("error"); });
+          drawLines(null, true);
+          setTimeout(() => ctrl.clear(), 650);
+        }
+      };
+      return ctrl;
+    }
+
+    let setupPatternCtrl = null;
+    let settingsPatternCtrl = null;
+
+    // =========================================================================
+    // 7. منطق الإعداد والدخول والقفل التلقائي ضد التطفل
+    // =========================================================================
+    function switchAuthMode(mode) {
+      authMode = mode;
+      const btnNew = document.getElementById("tab-auth-new");
+      const btnRec = document.getElementById("tab-auth-recover");
+      const submitBtn = document.getElementById("submit-setup-btn");
+
+      if (mode === "new") {
+        btnNew.className = "py-2 text-xs sm:text-sm font-black rounded-lg bg-amber-500 text-slate-950 transition cursor-pointer";
+        btnRec.className = "py-2 text-xs sm:text-sm font-bold rounded-lg theme-text-sec transition cursor-pointer";
+        submitBtn.textContent = "إنشاء الخزنة والدخول الآن";
+      } else {
+        btnRec.className = "py-2 text-xs sm:text-sm font-black rounded-lg bg-amber-500 text-slate-950 transition cursor-pointer";
+        btnNew.className = "py-2 text-xs sm:text-sm font-bold rounded-lg theme-text-sec transition cursor-pointer";
+        submitBtn.textContent = "استرجاع خزنتي بالكلمة المفضلة";
+      }
+    }
+
+    function setSetupLockChoice(type) {
+      setupLockType = type;
+      document.querySelectorAll(".setup-lock-btn").forEach(btn => {
+        const active = btn.dataset.lock === type;
+        btn.className = active
+          ? "setup-lock-btn p-2.5 rounded-xl border border-amber-500 bg-amber-500/15 text-amber-500 text-xs font-extrabold cursor-pointer"
+          : "setup-lock-btn p-2.5 rounded-xl theme-surface-alt theme-text-sec text-xs font-bold cursor-pointer";
+      });
+      document.getElementById("setup-pattern-box").classList.toggle("hidden", type !== "pattern");
+      document.getElementById("setup-pin-box").classList.toggle("hidden", type !== "pin");
+    }
+
+    async function handleSetupSubmit() {
+      const rawKey = document.getElementById("fav-key-input").value;
+      if (!validateFavoriteKey(rawKey)) {
+        showToast("يجب أن تحتوي الكلمة المفضلة على حروف عربية وأرقام معاً (مثل: أسرار2026)", "error");
+        return;
+      }
+
+      let secret = "";
+      if (setupLockType === "pattern") {
+        if (setupPatternSeq.length < 4) {
+          showToast("ارسم نمطاً مكوناً من 4 نقاط على الأقل", "error");
+          return;
+        }
+        secret = setupPatternSeq.join("-");
+      } else if (setupLockType === "pin") {
+        const pin = document.getElementById("setup-pin-input").value.trim();
+        if (!/^\d{4}$/.test(pin)) {
+          showToast("أدخل رقماً سرياً مكوناً من 4 أرقام", "error");
+          return;
+        }
+        secret = pin;
+      }
+
+      const btn = document.getElementById("submit-setup-btn");
+      btn.disabled = true;
+      btn.textContent = "جاري فتح الخزنة...";
+
+      try {
+        let vaultId;
+        if (authMode === "recover") {
+          btn.textContent = "جاري البحث عن ملفاتك في السحابة...";
+          const r = await resolveVaultIdForRecovery(rawKey);
+          vaultId = r.id;
+          if (r.permissionError) showToast("فايربيس يرفض القراءة: عدّل قواعد Firestore", "error");
+          else if (r.offline) { showToast(navigator.onLine ? "تعذر الاتصال بفايربيس: " + fbReason() : "الاسترجاع يحتاج إنترنت. تقدر تستخدم الخزنة محلياً الآن ثم تسترجع لاحقاً", "error"); return; }
+          else if (!r.found) showToast("لم نعثر على ملفات بهذه الكلمة، تأكد أنها مكتوبة كما كانت", "error");
+          else showToast("تم العثور على خزنتك، جاري تحميل ملفاتك...", "success");
+        } else {
+          vaultId = await deriveVaultId(rawKey);
+        }
+
+        vaultConfig = {
+          vaultId,
+          favoriteKey: rawKey.trim(),
+          lockType: setupLockType,
+          lockSecret: secret,
+          autoLock: true
+        };
+        localStorage.setItem(CFG_KEY, JSON.stringify(vaultConfig));
+
+        // محاولة تسجيل الخزنة في Firebase بهدوء دون تعطيل الدخول
+        if (fb.ready) {
+          fb.fs.setDoc(fb.fs.doc(fb.db, "users", vaultId), {
+            vaultId,
+            lockType: setupLockType,
+            updatedAtMs: Date.now()
+          }, { merge: true }).catch(reportCloudError);
+        }
+
+        showToast(authMode === "recover" ? "تم استرجاع خزنتك بنجاح!" : "تم إنشاء خزنة أسرار بنجاح!", "success");
+        enterMainApp();
+      } catch (e) {
+        console.error(e);
+        showToast("حدث خطأ غير متوقع، حاول مرة أخرى", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = authMode === "new" ? "إنشاء الخزنة والدخول الآن" : "استرجاع خزنتي بالكلمة المفضلة";
+      }
+    }
+
+    function showLockScreen() {
+      if (!vaultConfig) return;
+      document.getElementById("guide-screen").classList.add("hidden");
+      document.getElementById("setup-screen").classList.add("hidden");
+      document.getElementById("main-app").classList.add("hidden");
+      document.getElementById("lock-screen").classList.remove("hidden");
+
+      const pArea = document.getElementById("unlock-pattern-area");
+      const pinArea = document.getElementById("unlock-pin-area");
+      const inst = document.getElementById("lock-instruction");
+
+      if (vaultConfig.lockType === "pattern") {
+        pArea.classList.remove("hidden");
+        pinArea.classList.add("hidden");
+        inst.textContent = "ارسم النمط لفتح خزنة أسرار";
+        createPatternWidget("unlock-pattern-grid", "unlock-pattern-svg", (seq, ctrl) => {
+          if (seq.join("-") === vaultConfig.lockSecret) {
+            ctrl.clear();
+            enterMainApp();
+          } else {
+            showToast("النمط غير صحيح", "error");
+            ctrl.markError();
+          }
+        });
+      } else if (vaultConfig.lockType === "pin") {
+        pArea.classList.add("hidden");
+        pinArea.classList.remove("hidden");
+        inst.textContent = "أدخل الرقم السري المكون من 4 أرقام";
+        const pinInput = document.getElementById("unlock-pin-input");
+        pinInput.value = "";
+        setTimeout(() => pinInput.focus(), 100);
+      } else {
+        enterMainApp();
+      }
+    }
+
+    function verifyPinUnlock() {
+      const val = document.getElementById("unlock-pin-input").value.trim();
+      if (val === vaultConfig.lockSecret) {
+        enterMainApp();
+      } else {
+        showToast("الرقم السري غير صحيح", "error");
+      }
+    }
+
+    // الحماية التلقائية ضد التطفل عند الخروج من التطبيق أو تصغيره
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        if (isPickingFile) return; // عدم القفل أثناء فتح معرض الصور/الملفات
+        if (vaultConfig && vaultConfig.autoLock !== false && vaultConfig.lockType !== "none") {
+          const mainVisible = !document.getElementById("main-app").classList.contains("hidden");
+          if (mainVisible) {
+            showLockScreen();
+          }
+        }
+      }
+    });
+
+    window.addEventListener("focus", () => {
+      // إعادة ضبط مؤشر اختيار الملفات بعد عودة المستخدم من معرض الهاتف
+      setTimeout(() => { isPickingFile = false; }, 600);
+    });
+
+    // =========================================================================
+    // إعلانات Adsterra (تُحقن في الصفحة مباشرة ليتعرف عليها Adsterra على نطاق موقعك)
+    // ADS_ENABLED = false يوقف كل الإعلانات | ENABLE_SECOND_AD = false يوقف السكربت الثاني فقط
+    // =========================================================================
+    const ADS_ENABLED = true;
+    const ENABLE_SECOND_AD = true;
+    const AD_CONTAINER_ID = "container-63160b20055470815c5b25843e1b57cb";
+    let adLoaded = false;
+
+    function injectAdScript(src, attrs = {}) {
+      const el = document.createElement("script");
+      el.src = src;
+      el.setAttribute("data-cfasync", "false");
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+      el.onerror = () => console.warn("Ad script failed or blocked:", src);
+      document.body.appendChild(el);
+    }
+
+    function updateAdVisibility() {
+      const slot = document.getElementById("ad-slot");
+      const label = document.getElementById("ad-label");
+      const box = document.getElementById(AD_CONTAINER_ID);
+      if (!slot || !box) return;
+      const okTab = ["media", "docs", "code", "notes"].includes(currentTab);
+      slot.classList.toggle("hidden", !(ADS_ENABLED && okTab));
+      const hasAd = box.childElementCount > 0;
+      slot.classList.toggle("no-ad", !hasAd);
+      label.classList.toggle("hidden", !hasAd);
+    }
+
+    function loadAdsOnce() {
+      if (!ADS_ENABLED || adLoaded || !navigator.onLine) return;
+      adLoaded = true;
+      const box = document.getElementById(AD_CONTAINER_ID);
+      if (box) new MutationObserver(updateAdVisibility).observe(box, { childList: true, subtree: true });
+      // 1) البانر (Native Banner)
+      injectAdScript("https://bancadeltempoidea.org/21/63160b20055470815c5b25843e1b57cb", { async: "", fetchpriority: "high" });
+      // 2) السكربت الثاني: يُحمَّل بعد 10 ثوانٍ حتى لا يعترض أول ضغطات المستخدم بعد الدخول
+      if (ENABLE_SECOND_AD) {
+        setTimeout(() => injectAdScript("https://bancadeltempoidea.org/14/900d944e3bdfd42ad2b69ee81811af07"), 10000);
+      }
+    }
+
+    // =========================================================================
+    // 8. تحميل البيانات ومزامنتها بين IndexedDB و Firebase
+    // =========================================================================
+    async function enterMainApp() {
+      document.getElementById("guide-screen").classList.add("hidden");
+      document.getElementById("setup-screen").classList.add("hidden");
+      document.getElementById("lock-screen").classList.add("hidden");
+      document.getElementById("main-app").classList.remove("hidden");
+
+      document.getElementById("vault-id-label").textContent = `معرّف الخزنة: ${vaultConfig.vaultId.slice(0, 14)}...`;
+      showFavKey = false;
+      document.getElementById("settings-fav-key-text").textContent = "••••••••";
+      updateAutoLockButtonUI();
+      setSettingsLockChoice(vaultConfig.lockType);
+
+      // 1. تحميل البيانات المحلية فوراً بدون انتظار
+      allItems = await idbGetAllByVault("items", vaultConfig.vaultId);
+      allNotes = await idbGetAllByVault("notes", vaultConfig.vaultId);
+      sortAndRender();
+
+      // الإعلان يُحمَّل بعد الدخول بثوانٍ حتى لا يبطّئ فتح الخزنة
+      setTimeout(loadAdsOnce, 2500);
+
+      // 2. المزامنة مع Firebase إذا كان متاحاً
+      if (fb.ready) {
+        syncFromFirebase();
+      }
+    }
+
+    // ===== أخطاء السحابة + الرفع المضمون + إعادة المحاولة التلقائية =====
+    let cloudErrorShown = false;
+    function reportCloudError(err) {
+      console.warn("cloud error:", err);
+      const code = String((err && err.code) || "");
+      const denied = code === "permission-denied" || code.includes("unauthorized");
+      updateCloudBadge(denied ? "السحابة ترفض الحفظ" : "تعذر الاتصال بالسحابة", false);
+      if (!cloudErrorShown) {
+        cloudErrorShown = true;
+        showToast(denied ? "فايربيس يرفض الحفظ: عدّل قواعد Firestore و Storage" : "تعذر الرفع للسحابة، ستُعاد المحاولة تلقائياً", "error");
+      }
+    }
+
+    // false = الخطة المجانية (Spark): الملفات تُخزَّن في Firestore على شكل قطع، بدون فاتورة.
+    // true  = استخدام Firebase Storage (يتطلب تفعيل خطة Blaze وإضافة بطاقة).
+    const USE_FIREBASE_STORAGE = false;
+    const CHUNK_CHARS = 800000;                 // أقل من حد المستند 1MB
+    const MAX_CLOUD_BYTES = 30 * 1024 * 1024;   // أكبر ملف يُرفع للسحابة المجانية (30MB)
+
+    async function uploadViaFirestore(record, blobOrFile) {
+      const dataUrl = record.localDataUrl || await readFileAsDataURL(blobOrFile || record.blob);
+      const total = Math.ceil(dataUrl.length / CHUNK_CHARS);
+      for (let i = 0; i < total; i++) {
+        await fb.fs.setDoc(
+          fb.fs.doc(fb.db, "users", record.vaultId, "blobs", `${record.id}_${i}`),
+          { itemId: record.id, index: i, data: dataUrl.slice(i * CHUNK_CHARS, (i + 1) * CHUNK_CHARS) }
+        );
+      }
+      record.cloudChunks = total;
+      await idbPut("items", record);
+      const { localDataUrl: _a, url: _b, blob: _c, ...meta } = record;
+      await fb.fs.setDoc(fb.fs.doc(fb.db, "users", record.vaultId, "items", record.id), meta, { merge: true });
+    }
+
+    async function uploadRecordToCloud(record, blobOrFile) {
+      if ((record.size || 0) > MAX_CLOUD_BYTES) {
+        record.cloudSkipped = true;
+        await idbPut("items", record);
+        showToast(`«${record.name}» أكبر من 30MB: محفوظ على جهازك فقط (النسخ السحابي للفيديوهات الكبيرة يحتاج Firebase Storage)`, "info");
+        return;
+      }
+      if (USE_FIREBASE_STORAGE) {
+        const path = record.storagePath || `vaults/${record.vaultId}/${record.section}/${record.id}_${record.name}`;
+        const sRef = fb.st.ref(fb.storage, path);
+        const snap = await fb.st.uploadBytes(sRef, blobOrFile, { contentType: record.mimeType });
+        record.url = await fb.st.getDownloadURL(snap.ref);
+        record.storagePath = path;
+        await idbPut("items", record);
+        const { localDataUrl: _omit, blob: _blob, ...meta } = record;
+        await fb.fs.setDoc(fb.fs.doc(fb.db, "users", record.vaultId, "items", record.id), meta, { merge: true });
+      } else {
+        await uploadViaFirestore(record, blobOrFile);
+      }
+      updateCloudBadge("متصل بالسحابة", true);
+    }
+
+    // تنزيل الملفات المخزّنة كقطع في Firestore (عند الاسترجاع على جهاز جديد)
+    const hydrating = new Set();
+    async function hydrateFromChunks(item) {
+      if (!item.cloudChunks || item.localDataUrl || item.blob || hydrating.has(item.id)) return;
+      hydrating.add(item.id);
+      try {
+        let s = "";
+        for (let i = 0; i < item.cloudChunks; i++) {
+          const d = await fb.fs.getDoc(fb.fs.doc(fb.db, "users", vaultConfig.vaultId, "blobs", `${item.id}_${i}`));
+          if (!d.exists()) throw new Error("missing chunk " + i);
+          s += d.data().data;
+        }
+        try {
+          item.blob = await (await fetch(s)).blob();
+        } catch (_e) {
+          item.localDataUrl = s;
+        }
+        await idbPut("items", item);
+        renderAllSections();
+      } catch (e) {
+        console.warn("hydrate failed", item.id, e);
+      } finally {
+        hydrating.delete(item.id);
+      }
+    }
+
+    let pushingPending = false;
+    async function pushPendingToCloud() {
+      if (!fb.ready || !vaultConfig || pushingPending || !navigator.onLine) return;
+      pushingPending = true;
+      try {
+        for (const it of allItems.filter(i => i.section !== "code" && !i.storagePath && !i.cloudChunks && !i.cloudSkipped && (i.blob || i.localDataUrl))) {
+          const blob = it.blob || await (await fetch(it.localDataUrl)).blob();
+          await uploadRecordToCloud(it, blob);
+        }
+        for (const it of allItems.filter(i => i.section === "code")) {
+          await fb.fs.setDoc(fb.fs.doc(fb.db, "users", vaultConfig.vaultId, "items", it.id), it, { merge: true });
+        }
+        for (const n of allNotes) {
+          await fb.fs.setDoc(fb.fs.doc(fb.db, "users", vaultConfig.vaultId, "notes", n.id), n, { merge: true });
+        }
+      } catch (e) {
+        reportCloudError(e);
+      } finally {
+        pushingPending = false;
+      }
+    }
+
+    function syncFromFirebase() {
+      if (!fb.ready || !vaultConfig) return;
+      if (unsubItems) unsubItems();
+      if (unsubNotes) unsubNotes();
+
+      try {
+        const itemsCol = fb.fs.collection(fb.db, "users", vaultConfig.vaultId, "items");
+        unsubItems = fb.fs.onSnapshot(itemsCol, async (snap) => {
+          const remoteItems = snap.docs.map(d => ({ id: d.id, vaultId: vaultConfig.vaultId, ...d.data() }));
+          const map = new Map(allItems.map(i => [i.id, i]));
+          for (const r of remoteItems) {
+            const local = map.get(r.id);
+            const merged = { ...(local || {}), ...r };
+            map.set(r.id, merged);
+            await idbPut("items", merged);
+          }
+          allItems = Array.from(map.values());
+          sortAndRender();
+          allItems.filter(i => i.cloudChunks && !i.localDataUrl && !i.blob).forEach(hydrateFromChunks);
+        }, reportCloudError);
+
+        const notesCol = fb.fs.collection(fb.db, "users", vaultConfig.vaultId, "notes");
+        unsubNotes = fb.fs.onSnapshot(notesCol, async (snap) => {
+          const remoteNotes = snap.docs.map(d => ({ id: d.id, vaultId: vaultConfig.vaultId, ...d.data() }));
+          const map = new Map(allNotes.map(n => [n.id, n]));
+          for (const r of remoteNotes) {
+            map.set(r.id, r);
+            await idbPut("notes", r);
+          }
+          allNotes = Array.from(map.values());
+          sortAndRender();
+        }, reportCloudError);
+      } catch (e) {
+        updateCloudBadge("حفظ محلي نشط", false);
+      }
+
+      // رفع أي ملفات محلية لم تصل للسحابة بعد (إعادة محاولة تلقائية)
+      setTimeout(pushPendingToCloud, 3000);
+    }
+
+    function sortAndRender() {
+      allItems.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+      allNotes.sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
+      renderAllSections();
+    }
+
+    // =========================================================================
+    // 9. استيراد وحفظ وتصدير الملفات (صور، فيديوهات، مستندات، أكواد)
+    // =========================================================================
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleUploadFiles(fileList, section) {
+      isPickingFile = false;
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+
+      const wrap = document.getElementById("upload-progress-wrap");
+      const lbl = document.getElementById("upload-file-label");
+      const pct = document.getElementById("upload-pct-label");
+      const fill = document.getElementById("upload-fill");
+      wrap.classList.remove("hidden");
+
+      for (const file of files) {
+        try {
+          lbl.textContent = `جاري حفظ: ${file.name}`;
+          pct.textContent = "35%";
+          fill.style.width = "35%";
+
+          const itemId = "item_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+          const mediaKind = file.type.startsWith("video/") ? "video" : (file.type.startsWith("image/") ? "image" : "doc");
+
+          pct.textContent = "75%";
+          fill.style.width = "75%";
+
+          const record = {
+            id: itemId,
+            vaultId: vaultConfig.vaultId,
+            name: file.name,
+            section,
+            mediaKind,
+            mimeType: file.type || "application/octet-stream",
+            size: file.size,
+            blob: file,
+            url: "",
+            isTrashed: false,
+            createdAtMs: Date.now()
+          };
+
+          await idbPut("items", record);
+          allItems.unshift(record);
+          sortAndRender();
+
+          // رفع متزامن في الخلفية إلى Firebase Storage & Firestore
+          if (fb.ready && navigator.onLine) {
+            uploadRecordToCloud(record, file).catch(reportCloudError);
+          }
+
+          pct.textContent = "100%";
+          fill.style.width = "100%";
+          showToast(`تم حفظ «${file.name}» بنجاح`, "success");
+        } catch (err) {
+          console.error(err);
+          showToast(`تعذر حفظ «${file.name}»`, "error");
+        }
+      }
+
+      setTimeout(() => wrap.classList.add("hidden"), 500);
+    }
+
+    async function handleImportCodeFiles(fileList) {
+      isPickingFile = false;
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+
+      for (const file of files) {
+        try {
+          const text = await file.text();
+          const itemId = "code_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+          const record = {
+            id: itemId,
+            vaultId: vaultConfig.vaultId,
+            name: file.name,
+            section: "code",
+            mediaKind: "code",
+            codeContent: text,
+            size: new Blob([text]).size,
+            isTrashed: false,
+            createdAtMs: Date.now()
+          };
+          await idbPut("items", record);
+          allItems.unshift(record);
+          if (fb.ready) {
+            fb.fs.setDoc(fb.fs.doc(fb.db, "users", vaultConfig.vaultId, "items", itemId), record).catch(reportCloudError);
+          }
+          showToast(`تم استيراد الكود «${file.name}»`, "success");
+        } catch (e) {
+          showToast(`تعذر قراءة «${file.name}»`, "error");
+        }
+      }
+      sortAndRender();
+    }
+
+    function downloadBlobToPhone(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2500);
+    }
+
+    async function exportItemToPhone(itemId) {
+      const item = allItems.find(x => x.id === itemId);
+      if (!item) return;
+
+      if (item.section === "code") {
+        downloadBlobToPhone(new Blob([item.codeContent || ""], { type: "text/plain;charset=utf-8" }), item.name);
+        showToast(`تم تصدير «${item.name}» للهاتف`, "success");
+        return;
+      }
+
+      if (item.blob) {
+        downloadBlobToPhone(item.blob, item.name);
+        showToast(`تم تصدير «${item.name}» للهاتف`, "success");
+        return;
+      }
+
+      const src = getItemSrc(item);
+      if (src && src.startsWith("data:")) {
+        const res = await fetch(src);
+        const blob = await res.blob();
+        downloadBlobToPhone(blob, item.name);
+        showToast(`تم تصدير «${item.name}» للهاتف`, "success");
+      } else if (src) {
+        const a = document.createElement("a");
+        a.href = src;
+        a.download = item.name;
+        a.target = "_blank";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+    }
+
+    // =========================================================================
+    // 10. سلة المهملات والعارض الداخلي ومحرر الأكواد والنوتة
+    // =========================================================================
+    async function moveToTrash(id, isNote = false) {
+      if (isNote) {
+        const n = allNotes.find(x => x.id === id);
+        if (!n) return;
+        n.isTrashed = true;
+        await idbPut("notes", n);
+        if (fb.ready) fb.fs.updateDoc(fb.fs.doc(fb.db, "users", vaultConfig.vaultId, "notes", id), { isTrashed: true }).catch(reportCloudError);
+      } else {
+        const it = allItems.find(x => x.id === id);
+        if (!it) return;
+        it.isTrashed = true;
+        await idbPut("items", it);
+        if (fb.ready) fb.fs.updateDoc(fb.fs.doc(fb.db, "users", vaultConfig.vaultId, "items", id), { isTrashed: true }).catch(reportCloudError);
+      }
+      renderAllSections();
+      showToast("تم النقل إلى سلة المهملات", "info");
+    }
+
+    async function restoreItem(id, isNote = false) {
+      if (isNote) {
+        const n = allNotes.find(x => x.id === id);
+        if (!n) return;
+        n.isTrashed = false;
+        await idbPut("notes", n);
+        if (fb.ready) fb.fs.updateDoc(fb.fs.doc(fb.db, "users", vaultConfig.vaultId, "notes", id), { isTrashed: false }).catch(reportCloudError);
+      } else {
+        const it = allItems.find(x => x.id === id);
+        if (!it) return;
+        it.isTrashed = false;
+        await idbPut("items", it);
+        if (fb.ready) fb.fs.updateDoc(fb.fs.doc(fb.db, "users", vaultConfig.vaultId, "items", id), { isTrashed: false }).catch(reportCloudError);
+      }
+      renderAllSections();
+      showToast("تمت الاستعادة بنجاح", "success");
+    }
+
+    async function deleteForever(id, isNote = false) {
+      if (isNote) {
+        allNotes = allNotes.filter(x => x.id !== id);
+        await idbDelete("notes", id);
+        if (fb.ready) fb.fs.deleteDoc(fb.fs.doc(fb.db, "users", vaultConfig.vaultId, "notes", id)).catch(reportCloudError);
+      } else {
+        const it = allItems.find(x => x.id === id);
+        allItems = allItems.filter(x => x.id !== id);
+        await idbDelete("items", id);
+        if (fb.ready) {
+          if (it && it.storagePath && USE_FIREBASE_STORAGE) fb.st.deleteObject(fb.st.ref(fb.storage, it.storagePath)).catch(reportCloudError);
+          if (it && it.cloudChunks) {
+            for (let i = 0; i < it.cloudChunks; i++) {
+              fb.fs.deleteDoc(fb.fs.doc(fb.db, "users", vaultConfig.vaultId, "blobs", `${id}_${i}`)).catch(reportCloudError);
+            }
+          }
+          fb.fs.deleteDoc(fb.fs.doc(fb.db, "users", vaultConfig.vaultId, "items", id)).catch(reportCloudError);
+        }
+      }
+      renderAllSections();
+      showToast("تم الحذف نهائياً", "info");
+    }
+
+    function openViewer(itemId) {
+      const item = allItems.find(x => x.id === itemId);
+      if (!item) return;
+      const src = getItemSrc(item);
+      document.getElementById("viewer-title").textContent = item.name;
+      document.getElementById("viewer-export-btn").onclick = () => exportItemToPhone(item.id);
+
+      const content = document.getElementById("viewer-content");
+      if (item.mediaKind === "image") {
+        content.innerHTML = `<img src="${src}" class="max-w-full max-h-[85vh] rounded-xl object-contain" />`;
+      } else if (item.mediaKind === "video") {
+        content.innerHTML = `<video src="${src}" controls autoplay playsinline class="max-w-full max-h-[85vh] rounded-xl bg-black"></video>`;
+      } else if (item.mimeType === "application/pdf") {
+        content.innerHTML = `<iframe src="${src}" class="w-full h-[85vh] rounded-xl bg-white"></iframe>`;
+      } else {
+        content.innerHTML = `
+          <div class="bg-slate-900 border border-slate-700 p-6 rounded-2xl text-center text-white max-w-sm space-y-3">
+            <div class="text-4xl">📄</div>
+            <p class="text-sm font-bold break-all">${escapeHtml(item.name)}</p>
+            <p class="text-xs text-slate-400">${formatBytes(item.size || 0)}</p>
+          </div>`;
+      }
+      document.getElementById("viewer-modal").classList.remove("hidden");
+    }
+
+    function openCodeModal(itemId = null) {
+      editingCodeId = itemId;
+      const item = itemId ? allItems.find(x => x.id === itemId) : null;
+      document.getElementById("code-filename-input").value = item ? item.name : "index.html";
+      document.getElementById("code-textarea").value = item ? (item.codeContent || "") : "";
+      document.getElementById("code-live-iframe").classList.add("hidden");
+      document.getElementById("code-modal").classList.remove("hidden");
+    }
+
+    async function saveCodeModal() {
+      const name = document.getElementById("code-filename-input").value.trim() || "code.txt";
+      const codeContent = document.getElementById("code-textarea").value;
+      const id = editingCodeId || ("code_" + Date.now());
+      const existing = allItems.find(x => x.id === id);
+
+      const record = {
+        id,
+        vaultId: vaultConfig.vaultId,
+        name,
+        section: "code",
+        mediaKind: "code",
+        codeContent,
+        size: new Blob([codeContent]).size,
+        isTrashed: false,
+        createdAtMs: existing ? existing.createdAtMs : Date.now()
+      };
+
+      await idbPut("items", record);
+      if (existing) Object.assign(existing, record);
+      else allItems.unshift(record);
+
+      if (fb.ready) {
+        fb.fs.setDoc(fb.fs.doc(fb.db, "users", vaultConfig.vaultId, "items", id), record, { merge: true }).catch(reportCloudError);
+      }
+
+      sortAndRender();
+      document.getElementById("code-modal").classList.add("hidden");
+      showToast("تم حفظ الكود بنجاح", "success");
+    }
+
+    function openNoteModal(noteId = null) {
+      editingNoteId = noteId;
+      const note = noteId ? allNotes.find(n => n.id === noteId) : null;
+      document.getElementById("note-title-input").value = note ? note.title : "";
+      document.getElementById("note-body-input").value = note ? note.body : "";
+      document.getElementById("note-modal").classList.remove("hidden");
+    }
+
+    async function saveNoteModal() {
+      const title = document.getElementById("note-title-input").value.trim() || "ملاحظة";
+      const body = document.getElementById("note-body-input").value.trim();
+      if (!body) {
+        showToast("اكتب محتوى الملاحظة أولاً", "error");
+        return;
+      }
+
+      const id = editingNoteId || ("note_" + Date.now());
+      const record = {
+        id,
+        vaultId: vaultConfig.vaultId,
+        title,
+        body,
+        isTrashed: false,
+        updatedAtMs: Date.now()
+      };
+
+      await idbPut("notes", record);
+      const idx = allNotes.findIndex(n => n.id === id);
+      if (idx >= 0) allNotes[idx] = record;
+      else allNotes.unshift(record);
+
+      if (fb.ready) {
+        fb.fs.setDoc(fb.fs.doc(fb.db, "users", vaultConfig.vaultId, "notes", id), record, { merge: true }).catch(reportCloudError);
+      }
+
+      sortAndRender();
+      document.getElementById("note-modal").classList.add("hidden");
+      showToast("تم حفظ الملاحظة", "success");
+    }
+
+    // =========================================================================
+    // 11. عرض الأقسام والتنقل والإعدادات
+    // =========================================================================
+    function switchTab(tab) {
+      currentTab = tab;
+      updateAdVisibility();
+      ["media", "docs", "code", "notes", "trash", "settings"].forEach(s => {
+        document.getElementById(`sec-${s}`).classList.toggle("hidden", s !== tab);
+      });
+      document.querySelectorAll(".nav-tab-btn").forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? "nav-tab-btn relative flex flex-col items-center justify-center py-1.5 rounded-xl text-amber-500 bg-amber-500/10 cursor-pointer"
+          : "nav-tab-btn relative flex flex-col items-center justify-center py-1.5 rounded-xl theme-text-sec cursor-pointer";
+      });
+    }
+
+    function setSettingsLockChoice(type) {
+      settingsLockType = type;
+      document.querySelectorAll(".set-lock-btn").forEach(btn => {
+        const active = btn.dataset.slock === type;
+        btn.className = active
+          ? "set-lock-btn p-2.5 rounded-xl border border-amber-500 bg-amber-500/15 text-amber-500 text-xs font-extrabold cursor-pointer"
+          : "set-lock-btn p-2.5 rounded-xl theme-surface-alt theme-text-sec text-xs font-bold cursor-pointer";
+      });
+      document.getElementById("settings-pattern-box").classList.toggle("hidden", type !== "pattern");
+      document.getElementById("settings-pin-box").classList.toggle("hidden", type !== "pin");
+    }
+
+    function updateAutoLockButtonUI() {
+      const btn = document.getElementById("toggle-autolock-btn");
+      const enabled = vaultConfig && vaultConfig.autoLock !== false;
+      btn.textContent = enabled ? "مُفعّل" : "متوقف";
+      btn.className = enabled
+        ? "px-4 py-2 rounded-xl bg-emerald-500/20 text-emerald-500 border border-emerald-500/40 text-xs font-black shrink-0 cursor-pointer"
+        : "px-4 py-2 rounded-xl theme-surface-alt theme-text-sec text-xs font-bold shrink-0 cursor-pointer";
+    }
+
+    function renderAllSections() {
+      const activeItems = allItems.filter(i => !i.isTrashed);
+      const activeNotes = allNotes.filter(n => !n.isTrashed);
+      const trashedItems = allItems.filter(i => i.isTrashed);
+      const trashedNotes = allNotes.filter(n => n.isTrashed);
+
+      const trashCount = trashedItems.length + trashedNotes.length;
+      const badge = document.getElementById("trash-badge");
+      badge.textContent = trashCount;
+      badge.classList.toggle("hidden", trashCount === 0);
+
+      // الوسائط
+      const mediaItems = activeItems.filter(i => i.section === "media" && (mediaFilter === "all" || i.mediaKind === mediaFilter));
+      document.getElementById("media-grid").innerHTML = mediaItems.length ? mediaItems.map(item => {
+        const src = getItemSrc(item);
+        return `
+          <div class="theme-surface rounded-2xl overflow-hidden flex flex-col justify-between">
+            <div data-open-item="${item.id}" class="relative aspect-square bg-slate-950 flex items-center justify-center overflow-hidden cursor-pointer">
+              ${!src ? '<span class="text-2xl">⏳</span>' : item.mediaKind === "image"
+                ? `<img src="${src}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" loading="lazy" />`
+                : `<video src="${src}" class="w-full h-full object-cover opacity-80" muted preload="metadata"></video>
+                   <div class="absolute inset-0 flex items-center justify-center bg-black/30">
+                     <span class="w-10 h-10 rounded-full bg-amber-500 text-slate-950 flex items-center justify-center font-black shadow">▶</span>
+                   </div>`
+              }
+            </div>
+            <div class="p-2.5 space-y-2">
+              <p class="text-xs font-bold truncate">${escapeHtml(item.name)}</p>
+              <div class="flex items-center gap-1">
+                <button type="button" data-export-item="${item.id}" class="flex-1 py-1 rounded-lg theme-surface-alt text-[10px] font-bold text-amber-500 cursor-pointer">تصدير</button>
+                <button type="button" data-trash-item="${item.id}" class="px-2 py-1 rounded-lg bg-red-500/10 text-[10px] font-bold text-red-500 cursor-pointer">حذف</button>
+              </div>
+            </div>
+          </div>`;
+      }).join("") : `<div class="col-span-full theme-surface rounded-2xl p-8 text-center text-xs theme-text-sec">لا توجد صور أو فيديوهات بعد</div>`;
+
+      // المستندات
+      const docItems = activeItems.filter(i => i.section === "docs");
+      document.getElementById("docs-list").innerHTML = docItems.length ? docItems.map(item => `
+        <div class="theme-surface rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div data-open-item="${item.id}" class="flex items-center gap-3 min-w-0 cursor-pointer flex-1">
+            <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-500 flex items-center justify-center font-black text-xs shrink-0">DOC</div>
+            <div class="min-w-0">
+              <h4 class="text-sm font-bold truncate">${escapeHtml(item.name)}</h4>
+              <p class="text-[11px] theme-text-muted">${formatBytes(item.size || 0)}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-export-item="${item.id}" class="px-2.5 py-1.5 rounded-lg theme-surface-alt text-amber-500 text-xs font-bold cursor-pointer">تصدير</button>
+            <button type="button" data-trash-item="${item.id}" class="px-2.5 py-1.5 rounded-lg bg-red-500/10 text-red-500 text-xs font-bold cursor-pointer">حذف</button>
+          </div>
+        </div>
+      `).join("") : `<div class="col-span-full theme-surface rounded-2xl p-8 text-center text-xs theme-text-sec">لا توجد مستندات محفوظة بعد</div>`;
+
+      // البرمجيات
+      const codeItems = activeItems.filter(i => i.section === "code");
+      document.getElementById("code-list").innerHTML = codeItems.length ? codeItems.map(item => `
+        <div class="theme-surface rounded-2xl p-4 space-y-3">
+          <div data-edit-code="${item.id}" class="flex items-center gap-2.5 min-w-0 cursor-pointer">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center font-black text-xs shrink-0">&lt;/&gt;</div>
+            <div class="min-w-0">
+              <h4 class="text-sm font-bold text-emerald-500 truncate" dir="ltr">${escapeHtml(item.name)}</h4>
+              <p class="text-[11px] theme-text-muted">${formatBytes(item.size || 0)}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-2 border-t border-slate-700/20">
+            <button type="button" data-edit-code="${item.id}" class="flex-1 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-500 text-xs font-bold cursor-pointer">فتح وتعديل</button>
+            <button type="button" data-export-item="${item.id}" class="px-3 py-1.5 rounded-lg theme-surface-alt text-amber-500 text-xs font-bold cursor-pointer">تصدير</button>
+            <button type="button" data-trash-item="${item.id}" class="px-2.5 py-1.5 rounded-lg bg-red-500/10 text-red-500 text-xs font-bold cursor-pointer">حذف</button>
+          </div>
+        </div>
+      `).join("") : `<div class="col-span-full theme-surface rounded-2xl p-8 text-center text-xs theme-text-sec">لا توجد ملفات برمجية بعد</div>`;
+
+      // النوتة
+      const q = (document.getElementById("notes-search-input").value || "").trim().toLowerCase();
+      const filteredNotes = activeNotes.filter(n =>
+        (n.title || "").toLowerCase().includes(q) || (n.body || "").toLowerCase().includes(q)
+      );
+      document.getElementById("notes-grid").innerHTML = filteredNotes.length ? filteredNotes.map(n => `
+        <div class="theme-surface rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div data-edit-note="${n.id}" class="cursor-pointer space-y-1.5">
+            <h4 class="text-sm font-black text-purple-500 truncate">${escapeHtml(n.title)}</h4>
+            <p class="text-xs theme-text-sec line-clamp-4 whitespace-pre-line leading-relaxed">${escapeHtml(n.body)}</p>
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-700/20">
+            <button type="button" data-edit-note="${n.id}" class="px-2.5 py-1 rounded-lg theme-surface-alt text-purple-500 text-[11px] font-bold cursor-pointer">تعديل</button>
+            <button type="button" data-trash-note="${n.id}" class="px-2.5 py-1 rounded-lg bg-red-500/10 text-red-500 text-[11px] font-bold cursor-pointer">حذف</button>
+          </div>
+        </div>
+      `).join("") : `<div class="col-span-full theme-surface rounded-2xl p-8 text-center text-xs theme-text-sec">لا توجد ملاحظات مسجلة</div>`;
+
+      // سلة المهملات
+      const combinedTrash = [
+        ...trashedItems.map(i => ({ id: i.id, name: i.name, isNote: false })),
+        ...trashedNotes.map(n => ({ id: n.id, name: n.title, isNote: true }))
+      ];
+      document.getElementById("trash-list").innerHTML = combinedTrash.length ? combinedTrash.map(t => `
+        <div class="theme-surface rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h4 class="text-sm font-bold truncate">${escapeHtml(t.name)}</h4>
+            <p class="text-[11px] theme-text-muted">محذوف مؤقتاً</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-restore="${t.id}" data-isnote="${t.isNote}" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-500 text-xs font-bold cursor-pointer">استعادة</button>
+            <button type="button" data-del-forever="${t.id}" data-isnote="${t.isNote}" class="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-500 text-xs font-bold cursor-pointer">حذف نهائي</button>
+          </div>
+        </div>
+      `).join("") : `<div class="col-span-full theme-surface rounded-2xl p-8 text-center text-xs theme-text-sec">سلة المهملات فارغة</div>`;
+    }
+
+    function formatBytes(b) {
+      if (!b) return "0 B";
+      const k = 1024;
+      const u = ["B", "KB", "MB", "GB"];
+      const i = Math.floor(Math.log(b) / Math.log(k));
+      return (b / Math.pow(k, i)).toFixed(1) + " " + u[i];
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // 12. ربط جميع الأحداث بأمان عند اكتمال تحميل الصفحة
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      // استعادة المظهر المحفوظ
+      applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+
+      // تهيئة شبكات النمط
+      setupPatternCtrl = createPatternWidget("setup-pattern-grid", "setup-pattern-svg", (seq) => {
+        if (seq.length < 4) {
+          showToast("ارسم 4 نقاط على الأقل", "error");
+          setupPatternCtrl.clear();
+          return;
+        }
+        setupPatternSeq = seq;
+        document.getElementById("setup-pattern-hint").textContent = `تم تسجيل النمط (${seq.length} نقاط) ✔`;
+      });
+
+      settingsPatternCtrl = createPatternWidget("settings-pattern-grid", "settings-pattern-svg", (seq) => {
+        if (seq.length < 4) {
+          showToast("ارسم 4 نقاط على الأقل", "error");
+          settingsPatternCtrl.clear();
+          return;
+        }
+        settingsPatternSeq = seq;
+        document.getElementById("settings-pattern-hint").textContent = `تم التقاط النمط الجديد (${seq.length} نقاط) ✔`;
+      });
+
+      // أحداث جولة الشرح
+      document.getElementById("guide-skip-btn").addEventListener("click", finishGuide);
+      document.getElementById("guide-prev-btn").addEventListener("click", () => {
+        if (currentSlide > 0) { currentSlide--; renderGuideSlide(); }
+      });
+      document.getElementById("guide-next-btn").addEventListener("click", () => {
+        if (currentSlide < GUIDE_SLIDES.length - 1) { currentSlide++; renderGuideSlide(); }
+        else finishGuide();
+      });
+      document.getElementById("open-guide-from-setup").addEventListener("click", showGuideScreen);
+
+      // أحداث شاشة الإعداد والاسترجاع
+      document.getElementById("tab-auth-new").addEventListener("click", () => switchAuthMode("new"));
+      document.getElementById("tab-auth-recover").addEventListener("click", () => switchAuthMode("recover"));
+      document.querySelectorAll(".setup-lock-btn").forEach(btn => {
+        btn.addEventListener("click", () => setSetupLockChoice(btn.dataset.lock));
+      });
+      document.getElementById("reset-setup-pattern-btn").addEventListener("click", () => {
+        setupPatternSeq = [];
+        document.getElementById("setup-pattern-hint").textContent = "ارسم النمط المطلوب (4 نقاط على الأقل)";
+        setupPatternCtrl.clear();
+      });
+      document.getElementById("submit-setup-btn").addEventListener("click", handleSetupSubmit);
+
+      // أحداث شاشة القفل
+      document.getElementById("verify-pin-btn").addEventListener("click", verifyPinUnlock);
+      document.getElementById("unlock-pin-input").addEventListener("input", (e) => {
+        if (e.target.value.length === 4) verifyPinUnlock();
+      });
+      document.getElementById("recover-from-lock-btn").addEventListener("click", () => {
+        document.getElementById("lock-screen").classList.add("hidden");
+        document.getElementById("setup-screen").classList.remove("hidden");
+        switchAuthMode("recover");
+      });
+
+      // أحداث الشريط العلوي والتنقل
+      document.getElementById("top-settings-btn").addEventListener("click", () => switchTab("settings"));
+      document.getElementById("top-lock-btn").addEventListener("click", () => {
+        if (vaultConfig.lockType === "none") {
+          showToast("أنت مفعّل وضع «بدون قفل» — اختر نمطاً من الإعدادات أولاً", "info");
+          switchTab("settings");
+        } else {
+          showLockScreen();
+        }
+      });
+      document.querySelectorAll(".nav-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      // أحداث رفع الملفات مع تفعيل isPickingFile لمنع القفل التلقائي أثناء اختيار الملف
+      document.getElementById("pick-media-btn").addEventListener("click", () => {
+        isPickingFile = true;
+        document.getElementById("media-file-input").click();
+      });
+      document.getElementById("media-file-input").addEventListener("change", (e) => {
+        handleUploadFiles(e.target.files, "media");
+        e.target.value = "";
+      });
+
+      document.getElementById("pick-docs-btn").addEventListener("click", () => {
+        isPickingFile = true;
+        document.getElementById("docs-file-input").click();
+      });
+      document.getElementById("docs-file-input").addEventListener("change", (e) => {
+        handleUploadFiles(e.target.files, "docs");
+        e.target.value = "";
+      });
+
+      document.getElementById("pick-code-btn").addEventListener("click", () => {
+        isPickingFile = true;
+        document.getElementById("code-file-input").click();
+      });
+      document.getElementById("code-file-input").addEventListener("change", (e) => {
+        handleImportCodeFiles(e.target.files);
+        e.target.value = "";
+      });
+
+      // فلتر الوسائط
+      document.querySelectorAll(".mf-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          mediaFilter = btn.dataset.mf;
+          document.querySelectorAll(".mf-btn").forEach(b => {
+            b.className = b.dataset.mf === mediaFilter
+              ? "mf-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-500 text-slate-950 cursor-pointer"
+              : "mf-btn px-3 py-1.5 rounded-lg text-xs font-bold theme-surface theme-text-sec cursor-pointer";
+          });
+          renderAllSections();
+        });
+      });
+
+      // أحداث النوافذ المنبثقة (العارض، الأكواد، النوتة)
+      document.getElementById("viewer-close-btn").addEventListener("click", () => {
+        document.getElementById("viewer-content").innerHTML = "";
+        document.getElementById("viewer-modal").classList.add("hidden");
+      });
+
+      document.getElementById("new-code-btn").addEventListener("click", () => openCodeModal(null));
+      document.getElementById("code-close-btn").addEventListener("click", () => document.getElementById("code-modal").classList.add("hidden"));
+      document.getElementById("code-save-btn").addEventListener("click", saveCodeModal);
+      document.getElementById("code-preview-btn").addEventListener("click", () => {
+        const iframe = document.getElementById("code-live-iframe");
+        if (iframe.classList.contains("hidden")) {
+          iframe.srcdoc = document.getElementById("code-textarea").value;
+          iframe.classList.remove("hidden");
+        } else {
+          iframe.classList.add("hidden");
+        }
+      });
+      document.getElementById("code-copy-btn").addEventListener("click", () => {
+        const ta = document.getElementById("code-textarea");
+        ta.select();
+        document.execCommand("copy");
+        showToast("تم نسخ الكود", "success");
+      });
+      document.getElementById("code-export-btn").addEventListener("click", () => {
+        const fn = document.getElementById("code-filename-input").value.trim() || "code.txt";
+        const txt = document.getElementById("code-textarea").value;
+        downloadBlobToPhone(new Blob([txt], { type: "text/plain;charset=utf-8" }), fn);
+        showToast(`تم تصدير «${fn}» للهاتف`, "success");
+      });
+
+      document.getElementById("new-note-btn").addEventListener("click", () => openNoteModal(null));
+      document.getElementById("note-close-btn").addEventListener("click", () => document.getElementById("note-modal").classList.add("hidden"));
+      document.getElementById("note-cancel-btn").addEventListener("click", () => document.getElementById("note-modal").classList.add("hidden"));
+      document.getElementById("note-save-btn").addEventListener("click", saveNoteModal);
+      document.getElementById("notes-search-input").addEventListener("input", renderAllSections);
+
+      // تفويض النقرات الديناميكية داخل البطاقات
+      document.getElementById("main-app").addEventListener("click", async (e) => {
+        const openEl = e.target.closest("[data-open-item]");
+        if (openEl) return openViewer(openEl.dataset.openItem);
+
+        const expEl = e.target.closest("[data-export-item]");
+        if (expEl) return exportItemToPhone(expEl.dataset.exportItem);
+
+        const trItemEl = e.target.closest("[data-trash-item]");
+        if (trItemEl) return moveToTrash(trItemEl.dataset.trashItem, false);
+
+        const editCodeEl = e.target.closest("[data-edit-code]");
+        if (editCodeEl) return openCodeModal(editCodeEl.dataset.editCode);
+
+        const editNoteEl = e.target.closest("[data-edit-note]");
+        if (editNoteEl) return openNoteModal(editNoteEl.dataset.editNote);
+
+        const trNoteEl = e.target.closest("[data-trash-note]");
+        if (trNoteEl) return moveToTrash(trNoteEl.dataset.trashNote, true);
+
+        const restEl = e.target.closest("[data-restore]");
+        if (restEl) return restoreItem(restEl.dataset.restore, restEl.dataset.isnote === "true");
+
+        const delEl = e.target.closest("[data-del-forever]");
+        if (delEl) return deleteForever(delEl.dataset.delForever, delEl.dataset.isnote === "true");
+      });
+
+      // إفراغ السلة
+      document.getElementById("empty-trash-btn").addEventListener("click", async () => {
+        const tItems = allItems.filter(i => i.isTrashed);
+        const tNotes = allNotes.filter(n => n.isTrashed);
+        if (!tItems.length && !tNotes.length) {
+          showToast("سلة المهملات فارغة بالفعل", "info");
+          return;
+        }
+        for (const it of tItems) await deleteForever(it.id, false);
+        for (const nt of tNotes) await deleteForever(nt.id, true);
+        showToast("تم إفراغ السلة نهائياً", "success");
+      });
+
+      // أحداث الإعدادات
+      document.getElementById("theme-dark-btn").addEventListener("click", () => applyTheme("dark"));
+      document.getElementById("theme-light-btn").addEventListener("click", () => applyTheme("light"));
+
+      document.getElementById("toggle-autolock-btn").addEventListener("click", () => {
+        vaultConfig.autoLock = !(vaultConfig.autoLock !== false);
+        localStorage.setItem(CFG_KEY, JSON.stringify(vaultConfig));
+        updateAutoLockButtonUI();
+        showToast(vaultConfig.autoLock ? "تم تفعيل القفل التلقائي ضد التطفل" : "تم إيقاف القفل التلقائي", "info");
+      });
+
+      document.getElementById("toggle-fav-key-btn").addEventListener("click", () => {
+        showFavKey = !showFavKey;
+        document.getElementById("settings-fav-key-text").textContent = showFavKey ? vaultConfig.favoriteKey : "••••••••";
+      });
+
+      document.querySelectorAll(".set-lock-btn").forEach(btn => {
+        btn.addEventListener("click", () => setSettingsLockChoice(btn.dataset.slock));
+      });
+
+      document.getElementById("reset-settings-pattern-btn").addEventListener("click", () => {
+        settingsPatternSeq = [];
+        document.getElementById("settings-pattern-hint").textContent = "ارسم النمط الجديد (4 نقاط على الأقل)";
+        settingsPatternCtrl.clear();
+      });
+
+      document.getElementById("save-lock-settings-btn").addEventListener("click", () => {
+        let secret = "";
+        if (settingsLockType === "pattern") {
+          if (settingsPatternSeq.length < 4) {
+            showToast("ارسم النمط الجديد (4 نقاط على الأقل)", "error");
+            return;
+          }
+          secret = settingsPatternSeq.join("-");
+        } else if (settingsLockType === "pin") {
+          const pin = document.getElementById("settings-pin-input").value.trim();
+          if (!/^\d{4}$/.test(pin)) {
+            showToast("أدخل رقماً سرياً مكوناً من 4 أرقام", "error");
+            return;
+          }
+          secret = pin;
+        }
+        vaultConfig.lockType = settingsLockType;
+        vaultConfig.lockSecret = secret;
+        localStorage.setItem(CFG_KEY, JSON.stringify(vaultConfig));
+        showToast("تم حفظ إعدادات القفل بنجاح", "success");
+      });
+
+      document.getElementById("copy-support-email-btn").addEventListener("click", () => {
+        const tmp = document.createElement("textarea");
+        tmp.value = "nassemfg@gmail.com";
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand("copy");
+        tmp.remove();
+        showToast("تم نسخ بريد خدمة العملاء: nassemfg@gmail.com", "success");
+      });
+
+      document.getElementById("replay-guide-btn").addEventListener("click", showGuideScreen);
+
+      document.getElementById("logout-device-btn").addEventListener("click", () => {
+        localStorage.removeItem(CFG_KEY);
+        vaultConfig = null;
+        document.getElementById("main-app").classList.add("hidden");
+        document.getElementById("setup-screen").classList.remove("hidden");
+        switchAuthMode("recover");
+        showToast("تم تسجيل الخروج من هذا الجهاز", "info");
+      });
+
+      // تسجيل Service Worker ليعمل التطبيق بدون إنترنت (يتطلب https وملف sw.js بجانب index.html)
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+        navigator.serviceWorker.register("./sw.js").catch(e => console.warn("SW register failed:", e));
+      }
+
+      // طلب تخزين دائم حتى لا يمسح المتصفح الملفات المحفوظة محلياً
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+      // بدء تشغيل Firebase في الخلفية بأمان
+      initFirebaseSafely();
+
+      // تحديد الشاشة الافتتاحية للمستخدم
+      const savedCfg = localStorage.getItem(CFG_KEY);
+      if (savedCfg) {
+        try {
+          vaultConfig = JSON.parse(savedCfg);
+          if (vaultConfig && vaultConfig.vaultId) {
+            if (vaultConfig.lockType === "none") {
+              enterMainApp();
+            } else {
+              showLockScreen();
+            }
+            return;
+          }
+        } catch (e) { /* تجاهل */ }
+      }
+
+      if (!localStorage.getItem(GUIDE_SEEN_KEY)) {
+        showGuideScreen();
+      } else {
+        document.getElementById("setup-screen").classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>
